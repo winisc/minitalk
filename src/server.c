@@ -3,53 +3,51 @@
 /*                                                        :::      ::::::::   */
 /*   server.c                                           :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: bmoreira <bmoreira@student.42.fr>          +#+  +:+       +#+        */
+/*   By: wini <wini@student.42.fr>                  +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2025/09/08 19:45:41 by bmoreira          #+#    #+#             */
-/*   Updated: 2025/09/16 17:57:14 by bmoreira         ###   ########.fr       */
+/*   Created: 2025/12/20 01:31:16 by wini              #+#    #+#             */
+/*   Updated: 2025/12/20 12:21:16 by wini             ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-#include "../include/minitalk.h"
+#include "minitalk.h"
 
-void	sig_handler(int sig, siginfo_t *info, void *context)
+static void	ft_handle_bit(int bit)
 {
-	static char	*bin = NULL;
-	static int	i = 0;
+	static unsigned char	current_char = 0;
+	static int				bit_count = 0;
 
-	if (bin == NULL)
-		bin = ft_calloc(BITS + 1, sizeof(char));
-	if (sig == SIGUSR1)
-		bin[i++] = '0';
-	if (sig == SIGUSR2)
-		bin[i++] = '1';
-	if (i == BITS && ft_printf("%c", btoi(bin)))
+	current_char = (current_char << 1) | (bit & 1);
+	bit_count++;
+	if (bit_count == 8)
 	{
-		i = 0;
-		free(bin);
-		bin = NULL;
+		write(1, &current_char, 1);
+		current_char = 0;
+		bit_count = 0;
 	}
-	kill(info->si_pid, SIGUSR1);
-	(void) context;
 }
 
-void	init_sa(void)
+void	ft_signal_handler(int signum)
 {
-	struct sigaction	sa;
-
-	sa.sa_sigaction = sig_handler;
-	sa.sa_flags = SA_SIGINFO;
-	sigemptyset(&sa.sa_mask);
-	if (sigaction(SIGUSR1, &sa, NULL) && ft_printf("Error in SIGUSR1"))
-		exit(1);
-	if (sigaction(SIGUSR2, &sa, NULL) && ft_printf("Error in SIGUSR2"))
-		exit(2);
+	if (signum == SIGUSR1)
+		ft_handle_bit(1);
+	else if (signum == SIGUSR2)
+		ft_handle_bit(0);
 }
 
-int	main(void)
+int	main(int argc, char **argv)
 {
-	init_sa();
-	ft_printf("SERVER PID: %d\n", getpid());
+	(void)argv;
+	if (argc != 1)
+	{
+		ft_printf("Use: ./server");
+		return (0);
+	}
+	ft_printf("Server PID: %d\n", getpid());
+	ft_printf("Waiting for messages...\n");
+	signal(SIGUSR1, ft_signal_handler);
+	signal(SIGUSR2, ft_signal_handler);
 	while (1)
 		pause();
+	return (0);
 }

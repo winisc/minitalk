@@ -1,62 +1,65 @@
+# **************************************************************************** #
+#                                                                              #
+#                                                         :::      ::::::::    #
+#    Makefile                                           :+:      :+:    :+:    #
+#                                                     +:+ +:+         +:+      #
+#    By: wini <wini@student.42.fr>                  +#+  +:+       +#+         #
+#                                                 +#+#+#+#+#+   +#+            #
+#    Created: 2025/08/07 19:14:29 by wini              #+#    #+#              #
+#    Updated: 2025/12/20 01:44:20 by wini             ###   ########.fr        #
+#                                                                              #
+# **************************************************************************** #
+
+NAME_CLIENT = client
+NAME_SERVER = server
+
 CC = cc
-CFLAGS = -Wall -Wextra -Werror
-INCLUDES = -I./include/ -I$(LIBFT_DIR)
+CFLAGS = -Wall -Wextra -Werror -g
 
-LIBFT_DIR = libft
-LIBFT = $(LIBFT_DIR)/libft.a
+SRC_DIR = src
+LIBFT_DIR = libs/libft
+FT_PRINTF_DIR = libs/ft_printf
 
-SRC_DIR = src/
-SRC = bit_utils.c
-OBJ_DIR = objs/
-OBJ = $(SRC:%.c=$(OBJ_DIR)%.o)
+INCLUDES = -Iincludes -I$(LIBFT_DIR) -I$(FT_PRINTF_DIR)
 
-C_SRC = client.c
-C_OBJ = $(C_SRC:%.c=$(OBJ_DIR)%.o)
-C_NAME = client
+SRC_CLIENT = $(SRC_DIR)/client.c
+SRC_SERVER = $(SRC_DIR)/server.c
 
-S_SRC = server.c
-S_OBJ = $(S_SRC:%.c=$(OBJ_DIR)%.o)
-S_NAME = server
+OBJ_CLIENT = $(SRC_CLIENT:.c=.o)
+OBJ_SERVER = $(SRC_SERVER:.c=.o)
 
-C_BONUS = client_bonus.c
-C_BONUS_OBJ = $(C_BONUS:%.c=$(OBJ_DIR)%.o)
-C_BONUS_NAME = client_bonus
+LIBFT_A = $(LIBFT_DIR)/libft.a
+FT_PRINTF_A = $(FT_PRINTF_DIR)/libftprintf.a
 
-S_BONUS = server_bonus.c
-S_BONUS_OBJ = $(S_BONUS:%.c=$(OBJ_DIR)%.o)
-S_BONUS_NAME = server_bonus
+# ===================== RULES ===================== #
 
-all: $(LIBFT) $(C_NAME) $(S_NAME)
+all: libft ft_printf $(NAME_CLIENT) $(NAME_SERVER)
 
-bonus: $(LIBFT) $(C_BONUS_NAME) $(S_BONUS_NAME)
+$(NAME_CLIENT): $(OBJ_CLIENT) $(LIBFT_A) $(FT_PRINTF_A)
+	$(CC) $(CFLAGS) $(OBJ_CLIENT) $(LIBFT_A) $(FT_PRINTF_A) -o $(NAME_CLIENT)
 
-$(C_NAME): $(C_OBJ) $(OBJ)
-	$(CC) $(C_OBJ) $(OBJ) $(LIBFT) $(INCLUDES) -o $(C_NAME)
+$(NAME_SERVER): $(OBJ_SERVER) $(LIBFT_A) $(FT_PRINTF_A)
+	$(CC) $(CFLAGS) $(OBJ_SERVER) $(LIBFT_A) $(FT_PRINTF_A) -o $(NAME_SERVER)
 
-$(S_NAME): $(S_OBJ) $(OBJ)
-	$(CC) $(S_OBJ) $(OBJ) $(LIBFT) $(INCLUDES) -o $(S_NAME)
+$(SRC_DIR)/%.o: $(SRC_DIR)/%.c
+	$(CC) $(CFLAGS) $(INCLUDES) -c $< -o $@
 
-$(C_BONUS_NAME): $(C_BONUS_OBJ) $(OBJ)
-	$(CC) $(C_BONUS_OBJ) $(OBJ) $(LIBFT) $(INCLUDES) -o $(C_BONUS_NAME)
+libft:
+	@$(MAKE) -C $(LIBFT_DIR)
 
-$(S_BONUS_NAME): $(S_BONUS_OBJ) $(OBJ)
-	$(CC) $(S_BONUS_OBJ) $(OBJ) $(LIBFT) $(INCLUDES) -o $(S_BONUS_NAME)
-
-$(OBJ_DIR)%.o: $(SRC_DIR)%.c
-	mkdir -p $(dir $@)
-	$(CC) $(CFLAGS) -c $< -o $@
-
-$(LIBFT):
-	make -C $(LIBFT_DIR)
+ft_printf:
+	@$(MAKE) -C $(FT_PRINTF_DIR)
 
 clean:
-	rm -rf $(OBJ_DIR)
-	make -C $(LIBFT_DIR) clean
+	rm -f $(OBJ_CLIENT) $(OBJ_SERVER)
+	@$(MAKE) clean -C $(LIBFT_DIR)
+	@$(MAKE) clean -C $(FT_PRINTF_DIR)
 
 fclean: clean
-	rm -f $(C_NAME) $(S_NAME) $(C_BONUS_NAME) $(S_BONUS_NAME)
-	make -C $(LIBFT_DIR) fclean
+	rm -f $(NAME_CLIENT) $(NAME_SERVER)
+	@$(MAKE) fclean -C $(LIBFT_DIR)
+	@$(MAKE) fclean -C $(FT_PRINTF_DIR)
 
 re: fclean all
 
-.PHONY: $(LIBFT) clean fclean re
+.PHONY: all clean fclean re libft ft_printf
