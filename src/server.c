@@ -6,13 +6,13 @@
 /*   By: wini <wini@student.42.fr>                  +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/12/20 01:31:16 by wini              #+#    #+#             */
-/*   Updated: 2026/01/12 01:12:02 by wini             ###   ########.fr       */
+/*   Updated: 2026/01/12 01:20:55 by wini             ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "minitalk.h"
 
-static void	ft_handle_bit(int bit, pid_t pid_client)
+static void	ft_handle_bit(int bit)
 {
 	static unsigned char	current_char = 0;
 	static int				bit_count = 0;
@@ -22,8 +22,6 @@ static void	ft_handle_bit(int bit, pid_t pid_client)
 	if (bit_count == 8)
 	{
 		write(1, &current_char, 1);
-		if (current_char == '\n')
-			kill(pid_client, SIGUSR2);
 		bit_count = 0;
 		current_char = 0;
 	}
@@ -37,9 +35,9 @@ void	ft_signal_handler(int signal, siginfo_t *info, void *context)
 	if (info->si_pid != 0)
 		pid_client = info->si_pid;
 	if (signal == SIGUSR1)
-		ft_handle_bit(1, pid_client);
+		ft_handle_bit(1);
 	else if (signal == SIGUSR2)
-		ft_handle_bit(0, pid_client);
+		ft_handle_bit(0);
 	kill(pid_client, SIGUSR1);
 }
 

@@ -6,7 +6,7 @@
 /*   By: wini <wini@student.42.fr>                  +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/08 19:45:46 by bmoreira          #+#    #+#             */
-/*   Updated: 2026/01/12 01:12:37 by wini             ###   ########.fr       */
+/*   Updated: 2026/01/12 01:20:30 by wini             ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -51,11 +51,6 @@ void	ft_handler_client(int signal)
 {
 	if (signal == SIGUSR1)
 		g_flag = 1;
-	else if (signal == SIGUSR2)
-	{
-		ft_printf("\nMessage is well received by Server!\n");
-		exit(0);
-	}
 }
 
 int	main(int argc, char *argv[])
