@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   client.c                                           :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: wsilveir <wsilveir@student.42.fr>          +#+  +:+       +#+        */
+/*   By: wini <wini@student.42.fr>                  +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/08 19:45:46 by bmoreira          #+#    #+#             */
-/*   Updated: 2026/01/11 20:09:19 by wsilveir         ###   ########.fr       */
+/*   Updated: 2026/01/12 01:12:37 by wini             ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -53,7 +53,7 @@ void	ft_handler_client(int signal)
 		g_flag = 1;
 	else if (signal == SIGUSR2)
 	{
-		ft_printf("\n\tMessage is well received by Server!\n");
+		ft_printf("\nMessage is well received by Server!\n");
 		exit(0);
 	}
 }

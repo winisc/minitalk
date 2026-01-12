@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   server.c                                           :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: wsilveir <wsilveir@student.42.fr>          +#+  +:+       +#+        */
+/*   By: wini <wini@student.42.fr>                  +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/12/20 01:31:16 by wini              #+#    #+#             */
-/*   Updated: 2026/01/11 20:17:03 by wsilveir         ###   ########.fr       */
+/*   Updated: 2026/01/12 01:12:02 by wini             ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -22,9 +22,10 @@ static void	ft_handle_bit(int bit, pid_t pid_client)
 	if (bit_count == 8)
 	{
 		write(1, &current_char, 1);
-		current_char = 0;
+		if (current_char == '\n')
+			kill(pid_client, SIGUSR2);
 		bit_count = 0;
-		kill(pid_client, SIGUSR2);
+		current_char = 0;
 	}
 }
 
