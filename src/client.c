@@ -3,14 +3,16 @@
 /*                                                        :::      ::::::::   */
 /*   client.c                                           :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: wini <wini@student.42.fr>                  +#+  +:+       +#+        */
+/*   By: wsilveir <wsilveir@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/08 19:45:46 by bmoreira          #+#    #+#             */
-/*   Updated: 2025/12/20 12:19:06 by wini             ###   ########.fr       */
+/*   Updated: 2026/01/11 20:09:19 by wsilveir         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "minitalk.h"
+
+static volatile sig_atomic_t	g_flag;
 
 void	ft_send_bits(int pid, unsigned char c)
 {
@@ -25,39 +27,54 @@ void	ft_send_bits(int pid, unsigned char c)
 			kill(pid, SIGUSR1);
 		else
 			kill(pid, SIGUSR2);
-		usleep(100);
+		while (g_flag == 0)
+			usleep(1);
+		g_flag = 0;
 		i--;
 	}
 }
 
-void	ft_send_msg(int pid, unsigned char *str)
+void	ft_send_msg(int pid, unsigned char *msg)
 {
 	int	i;
 
 	i = 0;
-	while (str[i])
+	while (msg[i])
 	{
-		ft_send_bits(pid, str[i]);
+		ft_send_bits(pid, msg[i]);
 		i++;
 	}
 	ft_send_bits(pid, '\n');
 }
 
+void	ft_handler_client(int signal)
+{
+	if (signal == SIGUSR1)
+		g_flag = 1;
+	else if (signal == SIGUSR2)
+	{
+		ft_printf("\n\tMessage is well received by Server!\n");
+		exit(0);
+	}
+}
+
 int	main(int argc, char *argv[])
 {
-	int	pid;
+	pid_t	pid_server;
 
 	if (argc != 3)
 	{
 		ft_printf("Use: ./client <pid> <message>\n");
 		return (1);
 	}
-	pid = ft_atoi(argv[1]);
-	if (pid <= 0)
+	pid_server = ft_atoi(argv[1]);
+	if (pid_server <= 0)
 	{
 		ft_printf("Invalid PID\n");
 		return (1);
 	}
-	ft_send_msg(pid, (unsigned char *)argv[2]);
+	signal(SIGUSR1, ft_handler_client);
+	signal(SIGUSR2, ft_handler_client);
+	ft_send_msg(pid_server, (unsigned char *)argv[2]);
 	return (0);
 }
