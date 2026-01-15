@@ -14,7 +14,7 @@
 
 static volatile sig_atomic_t	g_flag;
 
-void	ft_send_bits(int pid, unsigned char c)
+void	send_bits(int pid, unsigned char c)
 {
 	int	i;
 	int	bit;
@@ -34,20 +34,20 @@ void	ft_send_bits(int pid, unsigned char c)
 	}
 }
 
-void	ft_send_msg(int pid, unsigned char *msg)
+void	send_msg(int pid, unsigned char *msg)
 {
 	int	i;
 
 	i = 0;
 	while (msg[i])
 	{
-		ft_send_bits(pid, msg[i]);
+		send_bits(pid, msg[i]);
 		i++;
 	}
-	ft_send_bits(pid, '\n');
+	send_bits(pid, '\n');
 }
 
-void	ft_handler_client(int signal)
+void	handler_client(int signal)
 {
 	if (signal == SIGUSR1)
 		g_flag = 1;
@@ -73,8 +73,8 @@ int	main(int argc, char *argv[])
 		ft_printf("Invalid PID\n");
 		return (1);
 	}
-	signal(SIGUSR1, ft_handler_client);
-	signal(SIGUSR2, ft_handler_client);
-	ft_send_msg(pid_server, (unsigned char *)argv[2]);
+	signal(SIGUSR1, handler_client);
+	signal(SIGUSR2, handler_client);
+	send_msg(pid_server, (unsigned char *)argv[2]);
 	return (0);
 }

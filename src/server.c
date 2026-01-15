@@ -12,7 +12,7 @@
 
 #include "minitalk.h"
 
-static void	ft_handle_bit(int bit)
+static void	handle_bit(int bit)
 {
 	static unsigned char	current_char = 0;
 	static int				bit_count = 0;
@@ -27,7 +27,7 @@ static void	ft_handle_bit(int bit)
 	}
 }
 
-void	ft_signal_handler(int signal, siginfo_t *info, void *context)
+void	signal_handler(int signal, siginfo_t *info, void *context)
 {
 	static pid_t	pid_client;
 
@@ -35,9 +35,9 @@ void	ft_signal_handler(int signal, siginfo_t *info, void *context)
 	if (info->si_pid != 0)
 		pid_client = info->si_pid;
 	if (signal == SIGUSR1)
-		ft_handle_bit(1);
+		handle_bit(1);
 	else if (signal == SIGUSR2)
-		ft_handle_bit(0);
+		handle_bit(0);
 	kill(pid_client, SIGUSR1);
 }
 
@@ -51,7 +51,7 @@ int	main(int argc, char **argv)
 		ft_printf("Use: ./server");
 		return (0);
 	}
-	sa.sa_sigaction = ft_signal_handler;
+	sa.sa_sigaction = signal_handler;
 	sa.sa_flags = SA_SIGINFO;
 	sigemptyset(&sa.sa_mask);
 	ft_printf("Server PID: %d\n", getpid());
